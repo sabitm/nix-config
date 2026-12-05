@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import subprocess
+import sys
+
+
+def gc_roots():
+    output = subprocess.check_output(["nix-store", "--gc", "--print-roots"])
+    # Nix prints filesystem paths with C++ quoting. Older releases print them as-is.
+    pattern = r'^(?:"((?:[^"\\]|\\["\\])*)"|(/.*)) -> \S+$'
+    for match in re.finditer(pattern, os.fsdecode(output), re.MULTILINE):
+        quoted, plain = match.groups()
+        path = re.sub(r'\\(["\\])', r"\1", quoted) if quoted is not None else plain
+        root = Path(path)
+        if not root.is_absolute() or root.is_relative_to("/proc"):
+            continue
+        try:
+            info = root.lstat()
+        except OSError:
+            continue
+        if stat.S_ISLNK(info.st_mode) and info.st_uid == os.geteuid():
+            yield root
+
+
+def depends_on_nix_config(project):
+    lock = project / "flake.lock"
+    try:
+        nodes = json.loads(lock.read_text(encoding="utf-8"))["nodes"]
+        if not isinstance(nodes, dict):
+            raise ValueError("expected a lock file with a nodes object")
+    except FileNotFoundError:
+        return False
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        print(f"Cannot read {lock}: {error}", file=sys.stderr)
+        return False
+
+    for node in nodes.values():
+        if not isinstance(node, dict):
+            continue
+        for source in (node.get("original"), node.get("locked")):
+            if (
+                isinstance(source, dict)
+                and source.get("type") == "github"
+                and str(source.get("host", "github.com")).lower() == "github.com"
+                and str(source.get("owner")).lower() == "sabitm"
+                and str(source.get("repo")).lower() == "nix-config"
+            ):
+                return True
+    return False
+
+
+def find_projects():
+    candidates = set()
+    for root in gc_roots():
+        for directory in root.parents:
+            if (directory / "flake.nix").is_file():
+                candidates.add(directory.resolve())
+                break
+    return [project for project in sorted(candidates) if depends_on_nix_config(project)]
+
+
+def lock_has_changes(project):
+    # Git also uses a .git file for worktrees and submodules.
+    if not any((parent / ".git").exists() for parent in (project, *project.parents)):
+        return False
+    status = subprocess.check_output(
+        ["git", "--no-optional-locks", "status", "--porcelain=v1", "--untracked-files=all", "--", "flake.lock"],
+        cwd=project,
+    )
+    return bool(status)
+
+
+def refresh_environment(project):
+    if not (project / ".envrc").is_file():
+        print(f"Skipping refresh for {project}: no .envrc", file=sys.stderr)
+        return True
+
+    print(f"Refreshing {project}", flush=True)
+    # nix-direnv can load an older environment and still exit successfully.
+    fallback_status = 42
+    check_fallback = (
+        "import os; "
+        f"raise SystemExit({fallback_status} if os.getenv('NIX_DIRENV_DID_FALLBACK') == '1' else 0)"
+    )
+    try:
+        result = subprocess.run(
+            ["direnv", "exec", str(project), sys.executable, "-I", "-S", "-c", check_fallback],
+            cwd=project,
+        )
+    except OSError as error:
+        reason = str(error)
+    else:
+        if result.returncode == 0:
+            return True
+        if result.returncode == fallback_status:
+            reason = "nix-direnv fell back to the previous environment"
+        else:
+            reason = f"direnv exited with status {result.returncode}"
+    print(f"Failed to refresh {project}: {reason}", file=sys.stderr)
+    return False
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description=(
+            "List project flakes with a user-owned GC root "
+            "and a lock on github:sabitm/nix-config."
+        )
+    )
+    parser.add_argument("--apply", action="store_true", help="update matching project locks")
+    parser.add_argument(
+        "--refresh", action="store_true", help="load project .envrc files, after updates if requested"
+    )
+    args = parser.parse_args()
+    if os.geteuid() == 0:
+        parser.error("run this command as your regular user, not as root")
+
+    try:
+        projects = find_projects()
+    except (OSError, subprocess.CalledProcessError) as error:
+        print(f"Cannot discover project flakes: {error}", file=sys.stderr)
+        return 1
+
+    if not projects:
+        print("No matching project flakes found.", file=sys.stderr)
+    if not (args.apply or args.refresh):
+        for project in projects:
+            print(project)
+        return 0
+
+    failed = False
+    for project in projects:
+        if args.apply:
+            try:
+                if lock_has_changes(project):
+                    print(f"Skipping {project}: flake.lock has local changes", file=sys.stderr)
+                    continue
+                print(f"Updating {project}", flush=True)
+                subprocess.run(["nix", "flake", "update"], cwd=project, check=True)
+            except (OSError, subprocess.CalledProcessError) as error:
+                print(f"Failed to update {project}: {error}", file=sys.stderr)
+                failed = True
+                continue
+        if args.refresh and not refresh_environment(project):
+            failed = True
+    return int(failed)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
