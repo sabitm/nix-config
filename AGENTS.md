@@ -1,7 +1,8 @@
 # nix-config
 
 Single-user (`sabit`) NixOS flake using flake-parts, `import-tree`, and dendritic
-module aggregation. Supported system: `x86_64-linux`.
+module aggregation. NixOS hosts target `x86_64-linux` and `aarch64-linux`.
+The flake's package outputs target `x86_64-linux`.
 
 ## Layout
 
@@ -36,7 +37,8 @@ Current aggregates:
 
 | Aggregate | Contents |
 |---|---|
-| `nixos.base` | Core system, user, networking, Docker, fish, nix-ld, zram, kanata; wires `homeManager.base` |
+| `nixos.base` | Core system settings, user, networking, fish, common tools |
+| `nixos.pc` | EFI boot, tmpfs, zram, nix-ld, Docker, Kanata, Home Manager; wires `homeManager.base` |
 | `nixos.desktop` | GNOME/GDM, fonts, clipboard; wires `homeManager.desktop` |
 | `nixos.secrets` | sops-nix system/home integration; wires `homeManager.secrets` |
 | `nixos.ssh` | OpenSSH started at boot |
@@ -51,31 +53,24 @@ Current aggregates:
 |---|---|---:|---:|---|---|
 | `base` | `hosts/lbox` | yes | no | manual | lbox build/test target; remote builder |
 | `lbox` | `hosts/lbox` | yes | yes | manual | full physical host; remote builder |
-| `vbox` | `hosts/vbox` | yes | yes | no | full VM |
-| `vbox-min` | `hosts/vbox` | no | yes | boot | minimal/server VM |
+| `vbox` | `hosts/vbox` | yes | yes | boot | full vbox config |
+| `vbox-min` | `hosts/vbox` | no | yes | boot | no desktop profile |
+| `rpi4` | `hosts/rpi4` | no | no | boot | AArch64, extlinux |
 
 `lbox` uses ZFS pool `tank0`, an ext4 Docker zvol, and v4l2loopback/DroidCam on
-port 4747. `vbox-min` disables base zram and raises AMDGPU GTT limits to about
+port 4747. `vbox-min` disables zram from the PC profile and raises AMDGPU GTT limits to about
 13 GiB through `ttm.pages_limit` and `ttm.page_pool_size`.
 
 ## Host Construction
 
-`config.flake.lib.mkHost` accepts:
+Start in `modules/hosts/` to see which profiles a host uses. Each host passes an
+explicit `modules` list to `config.flake.lib.mkHost { hostname, modules }`.
+The helper does not add profiles. The hardware module sets `nixpkgs.hostPlatform`.
+Select `nixos.pc` when using `nixos.desktop` or `nixos.secrets`, since those
+profiles use Home Manager.
 
-```nix
-{
-  hostname,
-  hostModule,
-  desktop ? true,
-  withSops ? true,
-  extraModules ? [ ],
-}
-```
-
-It always includes `nixos.base`, conditionally adds `desktop` and `secrets`, then
-appends `extraModules`. It merges `hostname` into `config.nix` as `myconf` and
-passes it to NixOS and home-manager modules. Add shared personal values to
-`config.nix`; consume them through a `{ myconf, ... }` module argument.
+`mkHost` passes the values from `config.nix` and `hostname` to NixOS as `myconf`.
+The Home Manager integration forwards `myconf` to home modules.
 
 ## Repository Conventions
 

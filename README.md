@@ -1,3 +1,11 @@
+## Configuration Map
+
+- `modules/hosts/` lists the modules enabled for each host. Use these lists to enable or remove a shared profile.
+- `modules/system/` and `modules/home/` define shared system and Home Manager settings. A change here affects each host that uses the profile.
+- `hosts/` contains machine-specific settings, including architecture and disk layout in each `hardware-configuration.nix`.
+
+For example, `modules/hosts/rpi4.nix` selects `hosts/rpi4`, `nixos.base`, and `nixos.ssh`. `mkHost` uses this list as written and does not add profiles.
+
 ## Getting Started
 
 ### Nix Install
@@ -107,7 +115,7 @@ One machine acts as the builder and substituter (host), the other offloads build
 
 ### Host setup
 
-Add the remote-builder aggregate to the host: in `modules/hosts/<host>.nix`, include `config.flake.modules.nixos.remote-builder` in the host's `extraModules`. This configures SSH and enables aarch64 emulation, but SSH does not start on boot.
+Add `nixos.remote-builder` to the `modules` list in `modules/hosts/<host>.nix`. This configures SSH and enables AArch64 emulation, but SSH does not start at boot.
 
 Toggle SSH on the host when needed:
 

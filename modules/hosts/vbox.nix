@@ -1,23 +1,29 @@
 { config, ... }:
-
+let
+  inherit (config.flake.modules) nixos;
+in
 {
-  # vbox: laptop, no ZFS, no remote-builder.
   flake.nixosConfigurations.vbox = config.flake.lib.mkHost {
     hostname = "vbox";
-    hostModule = ../../hosts/vbox;
-    extraModules = [
-      config.flake.modules.nixos.ssh
+    modules = [
+      ../../hosts/vbox
+      nixos.base
+      nixos.pc
+      nixos.desktop
+      nixos.secrets
+      nixos.ssh
       ../../hosts/vbox/hexnode-window-test.nix
     ];
   };
 
-  # vbox-min: minimal/server variant of vbox, no desktop. Shares vbox hardware.
   flake.nixosConfigurations.vbox-min = config.flake.lib.mkHost {
     hostname = "vbox-min";
-    hostModule = ../../hosts/vbox;
-    desktop = false;
-    extraModules = [
-      config.flake.modules.nixos.ssh
+    modules = [
+      ../../hosts/vbox
+      nixos.base
+      nixos.pc
+      nixos.secrets
+      nixos.ssh
       # The PC profile enables zram at normal priority; mkForce opts this host out.
       ({ lib, ... }: { zramSwap.enable = lib.mkForce false; })
       # amdgpu caps GTT (GPU-usable system RAM) at half of RAM = 8 GiB by default.
