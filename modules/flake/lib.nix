@@ -8,9 +8,18 @@ in
     inherit (myconf) username;
 
     # Assemble a nixosSystem from the shared aggregates plus host specifics.
-    mkHost = { hostname, hostModule, desktop ? true, withSops ? true, extraModules ? [ ] }:
+    mkHost =
+      {
+        hostname,
+        hostModule,
+        system ? "x86_64-linux",
+        withPc ? true,
+        desktop ? withPc,
+        withSops ? withPc,
+        extraModules ? [ ],
+      }:
       inputs.nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
+        inherit system;
         specialArgs = {
           inherit inputs;
           myconf = myconf // { inherit hostname; };
@@ -19,6 +28,7 @@ in
           hostModule
           config.flake.modules.nixos.base
         ]
+        ++ inputs.nixpkgs.lib.optional withPc config.flake.modules.nixos.pc
         ++ inputs.nixpkgs.lib.optional desktop config.flake.modules.nixos.desktop
         ++ inputs.nixpkgs.lib.optional withSops config.flake.modules.nixos.secrets
         ++ extraModules;

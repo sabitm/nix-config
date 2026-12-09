@@ -1,8 +1,7 @@
 { ... }:
 
 {
-  flake.modules.nixos.base = { ... }: {
-    # Enable kanata
+  flake.modules.nixos.pc = { ... }: {
     services.kanata = {
       enable = true;
       keyboards.default.configFile = ../../data/kanata/default.kbd;

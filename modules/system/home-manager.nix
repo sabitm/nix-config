@@ -1,8 +1,7 @@
 { config, inputs, ... }:
 
 {
-  # Wire home-manager into every NixOS host and feed it the base home aggregate.
-  flake.modules.nixos.base = { myconf, ... }: {
+  flake.modules.nixos.pc = { myconf, ... }: {
     imports = [ inputs.home-manager.nixosModules.home-manager ];
 
     home-manager.useGlobalPkgs = true;
