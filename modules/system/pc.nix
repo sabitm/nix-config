@@ -1,7 +1,7 @@
 { ... }:
 
 {
-  flake.modules.nixos.pc = { myconf, ... }: {
+  flake.modules.nixos.pc = {
     boot.loader.systemd-boot.enable = true;
     boot.loader.efi.canTouchEfiVariables = true;
     boot.tmp.useTmpfs = true;
@@ -11,8 +11,5 @@
       enable = true;
       libraries = [ ];
     };
-
-    virtualisation.docker.enable = true;
-    users.users."${myconf.username}".extraGroups = [ "docker" ];
   };
 }

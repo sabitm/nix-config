@@ -38,7 +38,8 @@ Current aggregates:
 | Aggregate | Contents |
 |---|---|
 | `nixos.base` | Core system settings, user, networking, fish, common tools |
-| `nixos.pc` | EFI boot, tmpfs, zram, nix-ld, Docker, Kanata, Home Manager; wires `homeManager.base` |
+| `nixos.pc` | EFI boot, tmpfs, zram, nix-ld, Kanata, Home Manager; wires `homeManager.base` |
+| `nixos.docker` | Docker daemon and user group membership (`lbox` only) |
 | `nixos.desktop` | GNOME/GDM, fonts, clipboard; wires `homeManager.desktop` |
 | `nixos.secrets` | sops-nix system/home integration; wires `homeManager.secrets` |
 | `nixos.ssh` | OpenSSH started at boot |

@@ -13,12 +13,6 @@
   boot.zfs.forceImportRoot = false;
   boot.zfs.extraPools = [ "tank0" ];
 
-  # Mount ZFS volume filesystem
-  fileSystems."/var/lib/docker" = {
-    device = "/dev/zvol/tank0/arch/DATA/default/docker";
-    fsType = "ext4";
-  };
-
   # Preparing ZFS mountpoint
   system.activationScripts.setupMountDir = {
     deps = [ "users" ];

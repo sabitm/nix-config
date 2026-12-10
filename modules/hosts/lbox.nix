@@ -23,6 +23,8 @@ in
       nixos.desktop
       nixos.secrets
       nixos.remote-builder
+      nixos.docker
+      ../../hosts/lbox/docker-storage.nix
     ];
   };
 }
