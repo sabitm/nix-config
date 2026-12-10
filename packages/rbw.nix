@@ -2,35 +2,29 @@
   lib,
   fetchurl,
   stdenv,
-  autoPatchelfHook,
   makeWrapper,
   pinentry-tty,
 }:
 
-stdenv.mkDerivation rec {
-  pname = "rbw";
-  version = "1.15.0";
-  meta = with lib; {
-    description = "Unofficial Bitwarden CLI";
-    homepage = "https://github.com/doy/rbw";
-    license = licenses.mit;
-    platforms = [ "x86_64-linux" ];
-    maintainers = [ "sabitm" ];
+let
+  hashes = {
+    x86_64-linux = "sha256-qdmqy0qK+Ok7flODOnvkKScLnPi4e9mt54CX6wXSMwc=";
+    aarch64-linux = "sha256-zEZpDECcTZKxFSuO0M4NiLgQjH7Ses6Tny2HshbqSsg=";
   };
+  platform = stdenv.hostPlatform;
+in
+stdenv.mkDerivation (finalAttrs: {
+  pname = "rbw";
+  version = "1.20.0";
 
   src = fetchurl {
-    url = "https://github.com/doy/rbw/releases/download/${version}/rbw_${version}_linux_amd64.tar.gz";
-    hash = "sha256-2BdLCurMvNgDIspB+0i/LbrY/E1dnFCcQru0bV4ZU5U=";
+    url = "https://github.com/TimotheFCN/rbw-ng/releases/download/${finalAttrs.version}/rbw-ng-${finalAttrs.version}-${platform.parsed.cpu.name}-unknown-linux-musl.tar.gz";
+    hash = hashes.${platform.system} or (throw "Unsupported system for rbw: ${platform.system}");
   };
 
-  nativeBuildInputs = [
-    autoPatchelfHook
-    makeWrapper
-  ];
-
-  buildInputs = [ pinentry-tty ];
-
-  sourceRoot = ".";
+  nativeBuildInputs = [ makeWrapper ];
+  dontConfigure = true;
+  dontBuild = true;
 
   installPhase = ''
     runHook preInstall
@@ -42,4 +36,13 @@ stdenv.mkDerivation rec {
     wrapProgram $out/bin/rbw --prefix PATH : ${lib.makeBinPath [ pinentry-tty ]}
     runHook postInstall
   '';
-}
+
+  meta = {
+    description = "Unofficial Bitwarden and Vaultwarden CLI";
+    homepage = "https://github.com/TimotheFCN/rbw-ng";
+    license = lib.licenses.mit;
+    platforms = builtins.attrNames hashes;
+    maintainers = [ "sabitm" ];
+    mainProgram = "rbw";
+  };
+})

@@ -2,7 +2,7 @@
 
 Single-user (`sabit`) NixOS flake using flake-parts, `import-tree`, and dendritic
 module aggregation. NixOS hosts target `x86_64-linux` and `aarch64-linux`.
-The flake's package outputs target `x86_64-linux`.
+The flake exports packages for `x86_64-linux` and `rbw` for `aarch64-linux`.
 
 ## Layout
 
