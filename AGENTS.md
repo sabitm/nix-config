@@ -38,7 +38,8 @@ Current aggregates:
 | Aggregate | Contents |
 |---|---|
 | `nixos.base` | Core system settings, user, networking, fish, common tools |
-| `nixos.pc` | EFI boot, tmpfs, zram, nix-ld, Kanata, Home Manager; wires `homeManager.base` |
+| `nixos.pc` | EFI boot, tmpfs, zram, nix-ld, Kanata |
+| `nixos.home-manager` | Home Manager integration; wires `homeManager.base` |
 | `nixos.docker` | Docker daemon and user group membership (`lbox` only) |
 | `nixos.desktop` | GNOME/GDM, fonts, clipboard; wires `homeManager.desktop` |
 | `nixos.secrets` | sops-nix system/home integration; wires `homeManager.secrets` |
@@ -67,8 +68,9 @@ port 4747. `vbox-min` disables zram from the PC profile and raises AMDGPU GTT li
 Start in `modules/hosts/` to see which profiles a host uses. Each host passes an
 explicit `modules` list to `config.flake.lib.mkHost { hostname, modules }`.
 The helper does not add profiles. The hardware module sets `nixpkgs.hostPlatform`.
-Select `nixos.pc` when using `nixos.desktop` or `nixos.secrets`, since those
-profiles use Home Manager.
+Select `nixos.home-manager` when using `nixos.desktop` or `nixos.secrets`.
+Set `home.stateVersion` in the host's module list and keep it at the version
+used to initialize that home configuration.
 
 `mkHost` passes the values from `config.nix` and `hostname` to NixOS as `myconf`.
 The Home Manager integration forwards `myconf` to home modules.

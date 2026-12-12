@@ -9,6 +9,10 @@ in
       ../../hosts/rpi4
       nixos.base
       nixos.ssh
+      nixos.home-manager
+      ({ myconf, ... }: {
+        home-manager.users.${myconf.username}.home.stateVersion = "26.11";
+      })
     ];
   };
 }

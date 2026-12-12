@@ -1,7 +1,7 @@
 { config, inputs, ... }:
 
 {
-  flake.modules.nixos.pc = { myconf, ... }: {
+  flake.modules.nixos.home-manager = { myconf, ... }: {
     imports = [ inputs.home-manager.nixosModules.home-manager ];
 
     home-manager.useGlobalPkgs = true;

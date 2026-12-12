@@ -1,6 +1,9 @@
 { config, ... }:
 let
   inherit (config.flake.modules) nixos;
+  homeState = { myconf, ... }: {
+    home-manager.users.${myconf.username}.home.stateVersion = "25.05";
+  };
 in
 {
   flake.nixosConfigurations.vbox = config.flake.lib.mkHost {
@@ -9,6 +12,8 @@ in
       ../../hosts/vbox
       nixos.base
       nixos.pc
+      nixos.home-manager
+      homeState
       nixos.desktop
       nixos.secrets
       nixos.ssh
@@ -22,6 +27,8 @@ in
       ../../hosts/vbox
       nixos.base
       nixos.pc
+      nixos.home-manager
+      homeState
       nixos.secrets
       nixos.ssh
       # The PC profile enables zram at normal priority; mkForce opts this host out.
