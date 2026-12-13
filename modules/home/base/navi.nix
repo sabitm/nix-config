@@ -10,7 +10,7 @@
 
     # Config file
     xdg.dataFile."navi/cheats" = {
-      source = ../../data/navi/cheats;
+      source = ../../../data/navi/cheats;
     };
   };
 }

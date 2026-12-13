@@ -28,7 +28,7 @@
 
     # Config file
     xdg.configFile."fish/userconf.d" = {
-      source = ../../data/fish/userconf.d;
+      source = ../../../data/fish/userconf.d;
     };
   };
 }

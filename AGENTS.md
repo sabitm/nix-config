@@ -10,8 +10,8 @@ The flake exports packages for `x86_64-linux` and `rbw` for `aarch64-linux`.
 flake.nix          flake-parts entry point; imports ./modules
 config.nix         shared personal values (`username`)
 modules/flake/     aggregate option, systems, mkHost, package outputs
-modules/system/    contributions to reusable NixOS aggregates
-modules/home/      contributions to reusable home-manager aggregates
+modules/system/<profile>/  contributions to a reusable NixOS profile
+modules/home/<profile>/    contributions to a reusable Home Manager profile
 modules/hosts/     nixosConfigurations assembled with mkHost
 hosts/             raw host/hardware NixOS modules
 packages/          local callPackage derivations
@@ -27,11 +27,15 @@ module. Keep raw NixOS modules, derivations, and data outside that directory.
 `modules/flake/options.nix` declares
 `flake.modules.<class>.<name>` as nested lazy attribute sets of
 `deferredModule`. Files can therefore contribute independently to the same
-aggregate, for example:
+aggregate. Place each file in the matching profile directory. For example,
+`modules/home/base/fish.nix` contributes to `homeManager.base`:
 
 ```nix
 flake.modules.homeManager.base = { pkgs, ... }: { /* contribution */ };
 ```
+
+Directory names organize the files. They do not select profiles or require a
+`default.nix` file.
 
 Current aggregates:
 

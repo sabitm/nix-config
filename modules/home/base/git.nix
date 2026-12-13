@@ -7,7 +7,7 @@
 
     # Config file
     home.file.".gitconfig" = {
-      source = ../../data/git/.gitconfig;
+      source = ../../../data/git/.gitconfig;
     };
   };
 }

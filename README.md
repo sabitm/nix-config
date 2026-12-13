@@ -1,7 +1,8 @@
 ## Configuration Map
 
 - `modules/hosts/` lists the modules enabled for each host. Use these lists to enable or remove a shared profile.
-- `modules/system/` and `modules/home/` define shared system and Home Manager settings. A change here affects each host that uses the profile.
+- `modules/system/<profile>/` defines shared NixOS profiles, such as `nixos.pc` in `modules/system/pc/`.
+- `modules/home/<profile>/` defines shared Home Manager profiles, such as `homeManager.base` in `modules/home/base/`.
 - `hosts/` contains machine-specific settings, including architecture and disk layout in each `hardware-configuration.nix`.
 
 For example, `modules/hosts/rpi4.nix` selects `hosts/rpi4`, `nixos.base`, and `nixos.ssh`. `mkHost` uses this list as written and does not add profiles.

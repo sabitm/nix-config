@@ -7,7 +7,7 @@
 
     # Config file
     xdg.configFile."zk/config.toml" = {
-      source = ../../data/zk/config.toml;
+      source = ../../../data/zk/config.toml;
     };
   };
 }
