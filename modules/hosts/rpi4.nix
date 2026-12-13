@@ -10,6 +10,8 @@ in
       nixos.base
       nixos.ssh
       nixos.home-manager
+      nixos.gopeed
+      ../../hosts/rpi4/gopeed.nix
       ({ myconf, ... }: {
         home-manager.users.${myconf.username}.home.stateVersion = "26.11";
       })

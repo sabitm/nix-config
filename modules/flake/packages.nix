@@ -3,6 +3,7 @@
 {
   perSystem = { pkgs, system, ... }: {
     packages = {
+      gopeed-web = pkgs.callPackage ../../packages/gopeed-web.nix { };
       rbw = pkgs.callPackage ../../packages/rbw.nix { };
     } // pkgs.lib.optionalAttrs (system == "x86_64-linux") {
       crossover = pkgs.callPackage ../../packages/crossover.nix { };
