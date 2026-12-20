@@ -1,0 +1,16 @@
+(defcfg
+  process-unmapped-keys yes
+)
+
+(defsrc
+  caps rsft
+)
+
+(deflayer default
+  @cap @rsf
+)
+
+(defalias
+  cap (tap-hold-press 200 200 esc lctl)
+  rsf (tap-hold-press 200 200 caps rsft)
+)
