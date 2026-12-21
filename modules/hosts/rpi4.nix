@@ -8,6 +8,7 @@ in
     modules = [
       ../../hosts/rpi4
       nixos.base
+      nixos.dns-over-https
       nixos.ssh
       nixos.home-manager
       nixos.gopeed

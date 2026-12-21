@@ -42,6 +42,7 @@ Current aggregates:
 | Aggregate | Contents |
 |---|---|
 | `nixos.base` | Core system settings, user, networking, fish, common tools |
+| `nixos.dns-over-https` | Opt-in host DNS through a local proxy using Cloudflare DNS over HTTPS |
 | `nixos.pc` | EFI boot, tmpfs, zram, nix-ld, Kanata |
 | `nixos.home-manager` | Home Manager integration; wires `homeManager.base` |
 | `nixos.docker` | Docker daemon and user group membership (`lbox` only) |
