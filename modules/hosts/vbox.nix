@@ -18,6 +18,8 @@ in
       nixos.secrets
       nixos.ssh
       ../../hosts/vbox/hexnode-window-test.nix
+      ../../hosts/vbox/bitdefender.nix
+      { services.bitdefenderPilot = { enable = true; autoStart = true; }; }
     ];
   };
 
