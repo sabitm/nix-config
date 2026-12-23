@@ -68,6 +68,6 @@ in
     };
   };
 
-  systemd.services.hexnode-window-test-start = callback "start";
-  systemd.services.hexnode-window-test-stop = callback "stop";
+  systemd.services.hexnode-window-start = callback "start";
+  systemd.services.hexnode-window-stop = callback "stop";
 }

@@ -17,7 +17,7 @@ in
       nixos.desktop
       nixos.secrets
       nixos.ssh
-      ../../hosts/vbox/hexnode-window-test.nix
+      ../../hosts/vbox/hexnode-window.nix
       ../../hosts/vbox/bitdefender.nix
       { services.bitdefenderPilot = { enable = true; autoStart = true; }; }
     ];

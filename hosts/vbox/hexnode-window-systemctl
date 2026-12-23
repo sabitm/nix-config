@@ -3,7 +3,7 @@ unset LD_LIBRARY_PATH LD_LIBRARY_PATH_ORIG SYSTEMD_UNIT_PATH
 
 staging=/run/hexnode-window-staging
 units=/run/systemd/system
-prefix=hexnode-window-test
+prefix=hexnode-window
 
 read_calendars() {
     local source=$staging/hexnode_maintenance_$1.timer calendar
