@@ -9,18 +9,18 @@ let
   assets = {
     x86_64-linux = {
       arch = "amd64";
-      hash = "sha256-TRXCnjVWHc/5dt/lRESJRzO66Hc0Zr0yjo3Bpwt2FO4=";
+      hash = "sha256-kzviiYGCNc6vl4UesWkP6rzoq6bArRT3UUhznkie4Lg=";
     };
     aarch64-linux = {
       arch = "arm64";
-      hash = "sha256-w1ommLtM4N41bP1ORKu2mxmSmmh1q5/FS/d5MLA6zh8=";
+      hash = "sha256-3ylnj2nX6h64jQvtje3QLI9Y9yhBZohB+YJ2Z9HC7qw=";
     };
   };
   asset = assets.${platform.system} or (throw "Unsupported system for Gopeed Web: ${platform.system}");
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "gopeed-web";
-  version = "2.0.0-sabitm.2";
+  version = "2.0.0-sabitm.3";
 
   src = fetchurl {
     url = "https://github.com/sabitm/gopeed/releases/download/v${finalAttrs.version}/gopeed-server-v${finalAttrs.version}-linux-${asset.arch}.tar.gz";
