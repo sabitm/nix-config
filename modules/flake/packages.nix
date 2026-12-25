@@ -7,6 +7,7 @@
       rbw = pkgs.callPackage ../../packages/rbw.nix { };
     } // pkgs.lib.optionalAttrs (system == "x86_64-linux") {
       crossover = pkgs.callPackage ../../packages/crossover.nix { };
+      dbdelve = pkgs.callPackage ../../packages/dbdelve.nix { };
       droidcam = pkgs.callPackage ../../packages/droidcam.nix { };
       elyprismlauncher = pkgs.callPackage ../../packages/elyprismlauncher.nix { };
       gtranslate = pkgs.callPackage ../../packages/gtranslate.nix { };
