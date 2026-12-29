@@ -43,7 +43,8 @@ $settings = $lines | Where-Object {
 $desired = $managed + @($settings)
 $changed = -not $exists -or ($lines -join "`n") -cne ($desired -join "`n")
 
-if ($changed -or $service.Status -ne 'Running') {
+$needsValidation = $changed -or $service.Status -ne 'Running'
+if ($needsValidation) {
     # Before the first service start, create the config directory with the inbox OpenSSH permissions.
     if (-not (Test-Path -LiteralPath $sshDir -PathType Container)) {
         $security = New-Object System.Security.AccessControl.DirectorySecurity
@@ -54,7 +55,35 @@ if ($changed -or $service.Status -ne 'Running') {
         & (Join-Path $bin 'ssh-keygen.exe') -A
         if ($LASTEXITCODE -ne 0) { throw 'OpenSSH host key generation failed.' }
     }
+}
 
+# ssh-keygen runs under the elevated user, but sshd checks the keys as LocalSystem.
+$systemSid = 'S-1-5-18'
+$adminsSid = 'S-1-5-32-544'
+$sidType = [Security.Principal.SecurityIdentifier]
+$sections = [Security.AccessControl.AccessControlSections]'Owner, Access'
+foreach ($name in 'ssh_host_ecdsa_key', 'ssh_host_ed25519_key', 'ssh_host_rsa_key') {
+    $key = Join-Path $sshDir $name
+    if (-not (Test-Path -LiteralPath $key -PathType Leaf)) { continue }
+    if ((Get-Item -LiteralPath $key -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+        throw "Refusing to change permissions on a linked host key: $key"
+    }
+
+    $acl = Get-Acl -LiteralPath $key
+    $owner = $acl.GetOwner($sidType).Value
+    $rules = $acl.GetAccessRules($true, $true, $sidType)
+    $fullControl = @($rules | Where-Object {
+        -not $_.IsInherited -and $_.AccessControlType -eq 'Allow' -and $_.FileSystemRights -eq 'FullControl'
+    } | ForEach-Object { $_.IdentityReference.Value })
+    if ($acl.AreAccessRulesProtected -and $owner -in @($systemSid, $adminsSid) -and
+        $rules.Count -eq 2 -and $systemSid -in $fullControl -and $adminsSid -in $fullControl) { continue }
+
+    $acl.SetSecurityDescriptorSddlForm('O:BAD:P(A;;FA;;;SY)(A;;FA;;;BA)', $sections)
+    Set-Acl -LiteralPath $key -AclObject $acl
+    Write-Host "Secured OpenSSH private host key: $key"
+}
+
+if ($needsValidation) {
     $id = [guid]::NewGuid().ToString('N')
     $candidate = Join-Path $sshDir "sshd_config.nixwin-$id.tmp"
     try {
