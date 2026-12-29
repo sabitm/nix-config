@@ -1,4 +1,6 @@
 {
+  imports = [ ./openssh.nix ];
+
   windows.winget = {
     packages = [
       "7zip.7zip"
