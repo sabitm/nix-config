@@ -109,6 +109,20 @@ if ($needsValidation) {
     }
 }
 
+$defaultShell = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
+if (-not (Test-Path -LiteralPath $defaultShell -PathType Leaf)) {
+    throw "Windows PowerShell was not found: $defaultShell"
+}
+
+$openSshRegistry = 'HKLM:\SOFTWARE\OpenSSH'
+if (-not (Test-Path -LiteralPath $openSshRegistry)) {
+    New-Item -Path $openSshRegistry | Out-Null
+}
+$key = Get-Item -LiteralPath $openSshRegistry
+if ($key.GetValue('DefaultShell') -ne $defaultShell -or $key.GetValueKind('DefaultShell') -ne 'String') {
+    New-ItemProperty -LiteralPath $openSshRegistry -Name DefaultShell -Value $defaultShell -PropertyType String -Force | Out-Null
+}
+
 if ($service.StartType -ne 'Automatic') { Set-Service -Name sshd -StartupType Automatic }
 if ($service.Status -ne 'Running') {
     Start-Service -Name sshd
