@@ -1,5 +1,10 @@
 {
-  imports = [ ./openssh.nix ];
+  imports = [
+    ./openssh.nix
+    ./rdp.nix
+  ];
+
+  windows.rdp.enable = true;
 
   windows.winget = {
     packages = [
