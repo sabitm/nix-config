@@ -11,7 +11,7 @@ $ruleSettings = @{
     Name = $ruleName
     Direction = 'Inbound'
     Action = 'Allow'
-    Profile = 'Private'
+    Profile = @('Private', 'Public')
     Protocol = 'TCP'
     LocalPort = '22'
     RemoteAddress = 'LocalSubnet'
@@ -20,7 +20,9 @@ $rule = Get-NetFirewallRule -Name $ruleName -ErrorAction SilentlyContinue
 if ($rule) {
     $address = $rule | Get-NetFirewallAddressFilter
     $port = $rule | Get-NetFirewallPortFilter
-    if ($rule.Profile -ne 'Private' -or $rule.Direction -ne 'Inbound' -or $rule.Action -ne 'Allow' -or
+    $profiles = $rule.Profile -split '\s*,\s*'
+    if ((Compare-Object -ReferenceObject $ruleSettings.Profile -DifferenceObject $profiles) -or
+        $rule.Direction -ne 'Inbound' -or $rule.Action -ne 'Allow' -or
         ($address.RemoteAddress -join ',') -ne 'LocalSubnet' -or $port.Protocol -notin @('TCP', '6') -or
         ($port.LocalPort -join ',') -ne '22') {
         Set-NetFirewallRule @ruleSettings | Out-Null
