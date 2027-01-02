@@ -32,6 +32,7 @@ in
       nixos.remote-builder
       nixos.docker
       ../../hosts/lbox/docker-storage.nix
+      { services.tailscale.enable = true; }
     ];
   };
 }
